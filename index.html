@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 두 손가락 핀치 줌(확대)이 자유롭도록 user-scalable=no를 넣지 않습니다 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🇻🇳 다낭 &amp; 호이안 맛집 지도</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --base-font-size: 18px;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF6F0;
+      color: #1F1B18;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: #FAF6F0;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 가로 스크롤 칩 바 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 카드 부드러운 등장 애니메이션 */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card-enter {
+      animation: fadeUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-amber-200">
+
+  <!-- 최상단 고정 바: 글씨 크기 조절 컨트롤 -->
+  <header class="sticky top-0 z-40 bg-[#FAF6F0]/95 backdrop-blur border-b border-stone-200/90 shadow-sm">
+    <div class="max-w-xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 text-stone-700 font-bold text-[0.85rem] shrink-0">
+        <span aria-hidden="true">🔍</span>
+        <span>글씨 크기</span>
+      </div>
+      <div class="flex items-center gap-1.5 bg-stone-200/80 p-1 rounded-xl" role="group" aria-label="글씨 크기 조절">
+        <button
+          type="button"
+          data-font="18px"
+          onclick="setFontSize('18px', this)"
+          class="font-btn px-3 py-1.5 rounded-lg font-bold text-[0.85rem] transition-all bg-stone-900 text-white shadow-sm"
+        >
+          보통
+        </button>
+        <button
+          type="button"
+          data-font="21px"
+          onclick="setFontSize('21px', this)"
+          class="font-btn px-3 py-1.5 rounded-lg font-bold text-[0.85rem] transition-all text-stone-700 hover:bg-white/70"
+        >
+          크게
+        </button>
+        <button
+          type="button"
+          data-font="24px"
+          onclick="setFontSize('24px', this)"
+          class="font-btn px-3 py-1.5 rounded-lg font-bold text-[0.85rem] transition-all text-stone-700 hover:bg-white/70"
+        >
+          아주 크게
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-xl mx-auto px-4 pt-5">
+
+    <!-- ================= 1. 홈 화면 (지역 선택) ================= -->
+    <section id="home-view" class="space-y-6">
+      <div class="text-center pt-3 pb-1">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 text-amber-900 font-bold text-[0.85rem] mb-3 border border-amber-200">
+          <span>🇻🇳 베트남 가족여행 가이드</span>
+        </div>
+        <h1 class="text-[1.75rem] font-extrabold text-stone-900 tracking-tight leading-snug">
+          다낭 &amp; 호이안<br />맛집 지도
+        </h1>
+        <p class="mt-2.5 text-stone-600 text-[0.95rem] leading-relaxed">
+          어느 지역의 맛집을 보실까요?<br />
+          아래 버튼을 누르면 목록이 바로 열립니다.
+        </p>
+      </div>
+
+      <!-- 큼직한 2개의 지역 선택 카드 -->
+      <div class="grid grid-cols-1 gap-4 pt-1">
+        <!-- 다낭 선택 버튼 -->
+        <button
+          type="button"
+          onclick="openCity('다낭')"
+          class="group w-full text-left rounded-3xl p-6 bg-gradient-to-br from-[#0B6E99] to-[#084C6B] text-white shadow-lg shadow-sky-900/15 active:scale-[0.98] transition-all border-2 border-sky-400/30"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-[2.2rem]" aria-hidden="true">🌊</span>
+            <span class="px-3.5 py-1 rounded-full bg-white/20 text-white font-bold text-[0.85rem]">
+              총 35곳
+            </span>
+          </div>
+          <div class="mt-3">
+            <h2 class="text-[1.55rem] font-extrabold tracking-tight">다낭 맛집 보기</h2>
+            <p class="mt-1 text-sky-100 text-[0.92rem]">
+              숙소인근 · 미케비치 · 용다리 근처
+            </p>
+          </div>
+          <div class="mt-5 inline-flex items-center gap-2 bg-white text-[#084C6B] font-extrabold px-4 py-2.5 rounded-2xl text-[0.95rem] shadow-sm group-hover:bg-sky-50">
+            <span>눌러서 목록 열기</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </button>
+
+        <!-- 호이안 선택 버튼 -->
+        <button
+          type="button"
+          onclick="openCity('호이안')"
+          class="group w-full text-left rounded-3xl p-6 bg-gradient-to-br from-[#C86D1F] to-[#9A4B0C] text-white shadow-lg shadow-amber-900/15 active:scale-[0.98] transition-all border-2 border-amber-300/30"
+        >
+          <div class="flex items-center justify-between">
+            <span class="text-[2.2rem]" aria-hidden="true">🏮</span>
+            <span class="px-3.5 py-1 rounded-full bg-white/20 text-white font-bold text-[0.85rem]">
+              총 23곳
+            </span>
+          </div>
+          <div class="mt-3">
+            <h2 class="text-[1.55rem] font-extrabold tracking-tight">호이안 맛집 보기</h2>
+            <p class="mt-1 text-amber-100 text-[0.92rem]">
+              올드타운 · 투본강변 · 안방비치 · 동쪽
+            </p>
+          </div>
+          <div class="mt-5 inline-flex items-center gap-2 bg-white text-[#9A4B0C] font-extrabold px-4 py-2.5 rounded-2xl text-[0.95rem] shadow-sm group-hover:bg-amber-50">
+            <span>눌러서 목록 열기</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 사용 안내 카드 -->
+      <div class="rounded-2xl bg-white p-5 border border-stone-200/90 shadow-sm space-y-2.5">
+        <div class="font-extrabold text-stone-800 text-[1rem] flex items-center gap-2">
+          <span>💡</span>
+          <span>편하게 보시는 방법</span>
+        </div>
+        <ul class="text-stone-600 text-[0.9rem] space-y-1.5 leading-relaxed list-disc pl-5">
+          <li>위쪽 <strong>[크게 / 아주 크게]</strong>를 누르면 글씨가 더 커집니다.</li>
+          <li>두 손가락으로 화면을 벌려 확대하실 수도 있어요.</li>
+          <li><strong>[📍 구글 지도로 길찾기]</strong>를 누르면 바로 지도가 열립니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 2. 리스트 화면 (필터 + 카드 목록) ================= -->
+    <section id="list-view" class="hidden space-y-4">
+
+      <!-- 상단 내비게이션: 지역 다시 선택 & 빠른 전환 탭 -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onclick="goHome()"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-stone-300 text-stone-800 font-bold text-[0.9rem] shadow-sm active:scale-95 transition-transform"
+          >
+            <span>← 지역 다시 선택</span>
+          </button>
+
+          <!-- 다낭 / 호이안 빠른 전환 탭 -->
+          <div class="inline-flex bg-stone-200/90 p-1 rounded-2xl">
+            <button
+              type="button"
+              id="tab-danang"
+              onclick="openCity('다낭')"
+              class="px-4 py-2 rounded-xl font-extrabold text-[0.9rem] transition-all"
+            >
+              🌊 다낭
+            </button>
+            <button
+              type="button"
+              id="tab-hoian"
+              onclick="openCity('호이안')"
+              class="px-4 py-2 rounded-xl font-extrabold text-[0.9rem] transition-all"
+            >
+              🏮 호이안
+            </button>
+          </div>
+        </div>
+
+        <!-- 현재 선택된 지역 헤더 배너 -->
+        <div id="city-banner" class="rounded-3xl p-5 text-white shadow-md">
+          <div class="flex items-center justify-between">
+            <h1 id="city-title" class="text-[1.5rem] font-extrabold tracking-tight">🌊 다낭 맛집</h1>
+            <span id="result-count" class="px-3.5 py-1 rounded-full bg-white/20 font-bold text-[0.88rem]">35곳</span>
+          </div>
+          <p id="city-subtitle" class="mt-1 text-[0.9rem] opacity-95">
+            세부위치나 분류를 눌러 원하시는 곳만 골라보세요.
+          </p>
+        </div>
+      </div>
+
+      <!-- 필터 & 검색 패널 -->
+      <div class="bg-white rounded-3xl p-4 border border-stone-200/90 shadow-sm space-y-4">
+        <!-- 1) 세부위치 가로 스크롤 칩 필터 -->
+        <div>
+          <label class="block text-[0.85rem] font-extrabold text-stone-600 mb-2">
+            📍 세부위치 선택 (좌우로 밀어보세요)
+          </label>
+          <div id="location-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- JS로 동적 생성 -->
+          </div>
+        </div>
+
+        <!-- 2) 분류 필터 버튼 -->
+        <div>
+          <label class="block text-[0.85rem] font-extrabold text-stone-600 mb-2">
+            🍴 종류 선택
+          </label>
+          <div id="category-buttons" class="grid grid-cols-4 gap-2">
+            <button type="button" data-cat="전체" onclick="selectCategory('전체')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">전체</button>
+            <button type="button" data-cat="식당" onclick="selectCategory('식당')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">🍽️ 식당</button>
+            <button type="button" data-cat="카페" onclick="selectCategory('카페')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">☕ 카페</button>
+            <button type="button" data-cat="바" onclick="selectCategory('바')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">🍸 바</button>
+          </div>
+        </div>
+
+        <!-- 3) 검색창 -->
+        <div class="relative">
+          <input
+            type="text"
+            id="search-input"
+            oninput="handleSearch(this.value)"
+            placeholder="메뉴나 식당 이름 검색 (예: 쌀국수, 반미, 불쇼)"
+            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-stone-100 border border-stone-200 text-stone-900 placeholder-stone-400 font-medium text-[0.95rem] focus:outline-none focus:bg-white focus:border-stone-500"
+          />
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-[1.1rem]" aria-hidden="true">🔎</span>
+          <button
+            type="button"
+            id="clear-search-btn"
+            onclick="clearSearch()"
+            aria-label="검색어 지우기"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-stone-300 text-stone-700 font-bold text-[0.8rem] items-center justify-center"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 맛집 카드 리스트 컨테이너 -->
+      <div id="cards-container" class="space-y-4 pt-1">
+        <!-- JS로 동적 생성 -->
+      </div>
+
+      <!-- 맨 위로 이동 버튼 -->
+      <div class="pt-4 text-center">
+        <button
+          type="button"
+          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-800 text-white font-bold text-[0.9rem] shadow-md active:scale-95 transition-transform"
+        >
+          <span>↑ 맨 위로 올라가기</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 전체 맛집 데이터베이스 (총 58개)
+    // ==========================================
+    const PLACES = [
+      // --- 다낭 (35곳) ---
+      { region: "다낭", name: "Phở Cổ", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/dda3wTx4vzeHThVS9", memo: "볶음밥 / 라면+간장소스+소고기?" },
+      { region: "다낭", name: "나 벱 수아", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/sDkfZYDYb53VeYiu5", memo: "한국인입맛극찬, 반쎄오는 별로, 분짜+쌀국수" },
+      { region: "다낭", name: "찐 카페", location: "숙소인근", category: "카페", url: "https://maps.app.goo.gl/HbVYHHisM7aepRM48", memo: "아보카도커피 유명" },
+      { region: "다낭", name: "안토이하이산", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/RfS8uv3nHUquhCUP8", memo: "깨끗, 새우튀김, 랍스터회" },
+      { region: "다낭", name: "하이코이닭날개", location: "미케비치쪽", category: "식당", url: "https://maps.app.goo.gl/GisVtqERSMjwNzau9", memo: "닭날개, 맥주안주, 다른지점도 있고 그랩주문도 됨" },
+      { region: "다낭", name: "반미차오", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/1govKbwN5u7mKHvK9", memo: "반미맛집, 6시 오픈. 바나힐 갈때 들러서 사가지고 갈까?" },
+      { region: "다낭", name: "Mì Quảng 1A", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/BQr5QkMHbZYDG8bd7", memo: "비빔쌀국수(미꽝) 맛집" },
+      { region: "다낭", name: "칼디앤모어", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/uyPsGHAf7i6VNLdv9", memo: "반미맛집, 8시 오픈. 바나힐 가는날 사기엔 시간이 늦을 듯" },
+      { region: "다낭", name: "템 하이산", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/t5Yhf7nBZzfDjNJb8", memo: "로컬 해산물, 랍스터, 새우, 가리비, 굴" },
+      { region: "다낭", name: "분짜 짜오바", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/qxMGbw54o1PYsoaRA", memo: "로컬 분짜" },
+      { region: "다낭", name: "티엔킴", location: "용다리 근처", category: "식당", url: "https://maps.app.goo.gl/2wm4SHC9quXYTZrq6", memo: "깔끔, 에어컨" },
+      { region: "다낭", name: "반쎄오 바즈엉", location: "남쪽으로 좀 멀다", category: "식당", url: "https://maps.app.goo.gl/c6L6gbvf2mdBFqNq7", memo: "미쉐린, 로컬 반쎄오" },
+      { region: "다낭", name: "조조씨푸드", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/C95uP15EAFbafZANA", memo: "씨푸드, 에어컨빵빵" },
+      { region: "다낭", name: "포박하이", location: "용다리 근처", category: "식당", url: "https://maps.app.goo.gl/seitDUYGAUhSiRuN9", memo: "쌀국수 맛집" },
+      { region: "다낭", name: "끄어응오", location: "미케비치", category: "카페", url: "https://maps.app.goo.gl/TaLMYwJNLfBvyF8x6", memo: "사진 찍기 좋은 카페" },
+      { region: "다낭", name: "Riverside Terrace Restaurant", location: "용다리 근처", category: "식당", url: "https://maps.app.goo.gl/ARH1A8eArhW69RTSA", memo: "불쇼 보려고 예약 완료함" },
+      { region: "다낭", name: "The Sail Rooftop Dining", location: "숙소", category: "식당", url: "https://maps.app.goo.gl/EqqTFNsRhzg2jivKA", memo: "루프탑" },
+      { region: "다낭", name: "The View - Yacht Restaurant Da Nang", location: "용다리 근처", category: "식당", url: "https://maps.app.goo.gl/AUCeRaT98kzocuNn7", memo: "용다리 불쇼 뷰로 유명, 자리는 카톡예약 가능(창가)" },
+      { region: "다낭", name: "피자 4P's 다낭 인도차이나점", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/S9X31AKvKMJv6P667", memo: "게살파스타,부라타햄피자,리버뷰 예약 필요" },
+      { region: "다낭", name: "Gypsy Rooftop Restaurant & Bar", location: "북쪽", category: "식당", url: "https://maps.app.goo.gl/2KEc6TJ4efihuX6h7", memo: "마담란 근처, 지중해식당, 뷰 좋음" },
+      { region: "다낭", name: "에스코 비치 바", location: "미케비치", category: "바", url: "https://maps.app.goo.gl/7MKGSJSDipBNHFGn9", memo: "첫날 불쇼 보러갈까 고민중" },
+      { region: "다낭", name: "Dragon Ball Rooftop Bar best view see fire show and Fireworks", location: "용다리 근처", category: "식당", url: "https://maps.app.goo.gl/38rFG3rSa9ZP2X7v9", memo: "용다리 불쇼 가능" },
+      { region: "다낭", name: "I love Bánh mì 아이러브반미", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/hCWi87syFg5ixKYc6", memo: "반미, 8시반 오픈" },
+      { region: "다낭", name: "Veteran Restaurant", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/imAsobU1zFWXyFCM7", memo: "한식당" },
+      { region: "다낭", name: "Nhà An - Vietnamese local food restaurant and vegan", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/ehrpK3h4ug5hAycs9", memo: "깔끔한 바닷가 식당" },
+      { region: "다낭", name: "PhiPhi Sushi", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/u2jZNcRqJ1KJSKWJ7", memo: "스시" },
+      { region: "다낭", name: "HiRu Sushi", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/fpAp48Jm26PByvvj8", memo: "오마카세, 스시" },
+      { region: "다낭", name: "다낭 벱꾸온", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/opotcLAYtkYHLrAu9", memo: "베트남 가정식, 바반똠(새우튀김), 인테리어 예쁨" },
+      { region: "다낭", name: "Mộc quán Seafood Đà Nẵng", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/XAuSEdA7qThtAKW59", memo: "신선한 해산물을 칠리, 갈릭 버터, 찜 등 원하는 방식으로 조리해 주는 해산물 전문점 - 예약" },
+      { region: "다낭", name: "Da Nang Rooftop - Craft Beer", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/nkbfvPa8hw8u8uzF8", memo: "숙소초인근 루프탑" },
+      { region: "다낭", name: "피자 4P's", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/xLWPLhVNwJnRLgAp7", memo: "부라타 치즈 피자, 배달도 됨" },
+      { region: "다낭", name: "Cơm gà Bà Nguyệt", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/JRDHz78AprE4L4pL7", memo: "영롱별님 가본 현지식당" },
+      { region: "다낭", name: "Memory Lounge", location: "숙소코앞", category: "식당", url: "https://maps.app.goo.gl/Ke3RCAsspue3BqQU6", memo: "코앞이라 귀찮을 때" },
+      { region: "다낭", name: "마담 란", location: "북쪽", category: "식당", url: "https://maps.app.goo.gl/wn7vzAT4tsMBZ99y6", memo: "첫날 디너 예약한 곳" },
+      { region: "다낭", name: "Ngon Thi Hoa Restaurant", location: "미케비치", category: "식당", url: "https://maps.app.goo.gl/FkfaUcRQACsar1m47", memo: "미케비치 갔다가 들르기 좋음. 정원 예쁘다고 함." },
+
+      // --- 호이안 (23곳) ---
+      { region: "호이안", name: "안토이 호이안", location: "올드타운", category: "식당", url: "https://maps.app.goo.gl/pc5oxm3CZAiHo7SB6", memo: "미슐랭" },
+      { region: "호이안", name: "Cháo Nghêu Cô Gió", location: "안방비치", category: "식당", url: "https://maps.app.goo.gl/oupGij6TX5mnN5nV6", memo: "조개죽" },
+      { region: "호이안", name: "Rosie's cafe / Coffee & Brunch", location: "동쪽", category: "카페", url: "https://maps.app.goo.gl/tjEbsg8YnrAxB1F26", memo: "서양인 취향 브런치 카페" },
+      { region: "호이안", name: "반미프엉", location: "동쪽", category: "식당", url: "https://maps.app.goo.gl/BQUna6XxczzXvhWRA", memo: "반미 맛집" },
+      { region: "호이안", name: "Faifo Coffee 루프탑카페", location: "노란벽 근처", category: "카페", url: "https://maps.app.goo.gl/sXwYLozxQrd8f5xTA", memo: "노란벽 근처 카페" },
+      { region: "호이안", name: "Cao Lầu 94 Đào Duy Từ", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/bHFuLjipTkUNr29W6", memo: "까오러우" },
+      { region: "호이안", name: "까오러오꽁얀센", location: "광조회관 인근", category: "식당", url: "https://maps.app.goo.gl/w9a451TTD6Zsy8Er6", memo: "까오러우" },
+      { region: "호이안", name: "Đặc Sản Hội An", location: "숙소인근", category: "식당", url: "https://maps.app.goo.gl/kxKu9vpmcEJtEy3n8", memo: "까오러우" },
+      { region: "호이안", name: "Thu Kitchen Hội An", location: "동쪽", category: "식당", url: "https://maps.app.goo.gl/qWvpbbTmHKxQdJ8Z9", memo: "한국인 입맛 매콤, 새우" },
+      { region: "호이안", name: "퍼틴 호이안(쌀국수)", location: "동쪽", category: "식당", url: "https://maps.app.goo.gl/ZAipM4fAEByXidmx6", memo: "얼큰 곱창 쌀국수" },
+      { region: "호이안", name: "엉클 후안", location: "바무사원 인근", category: "카페", url: "https://maps.app.goo.gl/k99SVJYSNChv48i26", memo: "바무사원 보러가서 갈만한 카페" },
+      { region: "호이안", name: "The Spice Route by Ms Vy", location: "투본강변", category: "식당", url: "https://maps.app.goo.gl/3QXGS4pXZYpfycBNA", memo: "강뷰, 마지막날 디너 예약" },
+      { region: "호이안", name: "KALMODY", location: "투본강변", category: "식당", url: "https://maps.app.goo.gl/ecvAZx3o9WbMMDba9", memo: "강뷰, 생맥주" },
+      { region: "호이안", name: "Hoian som & Bingsu cafe", location: "광조회관 인근", category: "카페", url: "https://maps.app.goo.gl/VV4AeRuwkffBeMJK9", memo: "가성비 망고빙수" },
+      { region: "호이안", name: "The Temple Restaurant & Lounge", location: "서쪽", category: "식당", url: "https://maps.app.goo.gl/Xp5xLRMqJ9vUs8Dn6", memo: "예약필수, 디너 후보였음" },
+      { region: "호이안", name: "Morning Glory Signature", location: "올드타운 강변", category: "식당", url: "https://maps.app.goo.gl/1NrpvJobNp65bpmPA", memo: "유명식당" },
+      { region: "호이안", name: "MẸT Hội An - Vietnamese restaurant & Vegetarian Food 6", location: "투본강변(동쪽)", category: "식당", url: "https://maps.app.goo.gl/jGNeQQeiA3Cg9FCt7", memo: "평점높음, 대나무 고기" },
+      { region: "호이안", name: "Aubergine49", location: "동쪽", category: "식당", url: "https://maps.app.goo.gl/CDgWyFYqzM2qVg629", memo: "파인다이닝" },
+      { region: "호이안", name: "Nostalife", location: "올드타운 강변", category: "식당", url: "https://maps.app.goo.gl/GaExQiTKQ3hFNCcJA", memo: "로컬식당, 더움" },
+      { region: "호이안", name: "Vy's Market Restaurant", location: "올드타운", category: "식당", url: "https://maps.app.goo.gl/GboVkuziMbK73ydi6", memo: "마켓스타일 식당" },
+      { region: "호이안", name: "Tiger Tiger Bar", location: "올드타운 강변", category: "바", url: "https://maps.app.goo.gl/mwHdZA4hUSzF5sCt5", memo: "강가에서 생맥주" },
+      { region: "호이안", name: "Mango Mango", location: "올드타운 강변", category: "식당", url: "https://maps.app.goo.gl/ZJv3gZV4u7UDC2WS7", memo: "아시안퓨전, 디너 후보였음" },
+      { region: "호이안", name: "라플라쥬", location: "안방비치", category: "식당", url: "https://maps.app.goo.gl/5UqEDEoXvfL32Am7A", memo: "바닷가 호텔 택시15분" }
+    ];
+
+    // ==========================================
+    // 2. 앱 상태 관리
+    // ==========================================
+    let state = {
+      city: null,         // '다낭' | '호이안' | null
+      location: '전체',   // 세부위치 필터
+      category: '전체',   // 분류 필터
+      search: ''          // 검색어
+    };
+
+    // ==========================================
+    // 3. 글씨 크기 조절 로직 (보통 / 크게 / 아주 크게)
+    // ==========================================
+    function setFontSize(size, btnEl) {
+      document.documentElement.style.setProperty('--base-font-size', size);
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.classList.remove('bg-stone-900', 'text-white', 'shadow-sm');
+        btn.classList.add('text-stone-700', 'hover:bg-white/70');
+      });
+
+      if (btnEl) {
+        btnEl.classList.remove('text-stone-700', 'hover:bg-white/70');
+        btnEl.classList.add('bg-stone-900', 'text-white', 'shadow-sm');
+      }
+
+      try {
+        localStorage.setItem('preferred_font_size', size);
+      } catch (e) {}
+    }
+
+    // 페이지 로드 시 이전 글씨 크기 복원
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedSize = localStorage.getItem('preferred_font_size');
+        if (savedSize) {
+          const targetBtn = document.querySelector(`.font-btn[data-font="${savedSize}"]`);
+          setFontSize(savedSize, targetBtn);
+        }
+      } catch (e) {}
+    });
+
+    // ==========================================
+    // 4. 화면 전환 (홈 <-> 리스트)
+    // ==========================================
+    function goHome() {
+      state.city = null;
+      document.getElementById('list-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCity(cityName) {
+      state.city = cityName;
+      state.location = '전체';
+      state.category = '전체';
+      state.search = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('clear-search-btn').classList.remove('flex');
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('list-view').classList.remove('hidden');
+
+      updateCityTheme();
+      renderLocationChips();
+      updateCategoryButtons();
+      renderCards();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 다낭(오션 블루) vs 호이안(앰버/랜턴 오렌지) 테마 반영
+    function updateCityTheme() {
+      const isDanang = state.city === '다낭';
+      const banner = document.getElementById('city-banner');
+      const title = document.getElementById('city-title');
+      const tabDanang = document.getElementById('tab-danang');
+      const tabHoian = document.getElementById('tab-hoian');
+
+      if (isDanang) {
+        banner.className = 'rounded-3xl p-5 text-white shadow-md bg-gradient-to-r from-[#0B6E99] to-[#084C6B]';
+        title.textContent = '🌊 다낭 맛집 목록';
+
+        tabDanang.className = 'px-4 py-2 rounded-xl font-extrabold text-[0.9rem] transition-all bg-[#0B6E99] text-white shadow-sm';
+        tabHoian.className = 'px-4 py-2 rounded-xl font-extrabold text-[0.9rem] transition-all text-stone-700 hover:bg-white/60';
+      } else {
+        banner.className = 'rounded-3xl p-5 text-white shadow-md bg-gradient-to-r from-[#C86D1F] to-[#9A4B0C]';
+        title.textContent = '🏮 호이안 맛집 목록';
+
+        tabHoian.className = 'px-4 py-2 rounded-xl font-extrabold text-[0.9rem] transition-all bg-[#C86D1F] text-white shadow-sm';
+        tabDanang.className = 'px-4 py-2 rounded-xl font-extrabold text-[0.9rem] transition-all text-stone-700 hover:bg-white/60';
+      }
+    }
+
+    // ==========================================
+    // 5. 필터 및 검색 렌더링
+    // ==========================================
+    function renderLocationChips() {
+      const cityPlaces = PLACES.filter(p => p.region === state.city);
+      const uniqueLocations = ['전체', ...new Set(cityPlaces.map(p => p.location))];
+      const container = document.getElementById('location-chips');
+      const isDanang = state.city === '다낭';
+
+      const activeClass = isDanang
+        ? 'bg-[#0B6E99] text-white border-[#0B6E99] shadow-sm'
+        : 'bg-[#C86D1F] text-white border-[#C86D1F] shadow-sm';
+      const inactiveClass = 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200/70';
+
+      container.innerHTML = uniqueLocations.map(loc => {
+        const count = loc === '전체'
+          ? cityPlaces.length
+          : cityPlaces.filter(p => p.location === loc).length;
+        const isSelected = state.location === loc;
+
+        return `
+          <button
+            type="button"
+            onclick="selectLocation('${loc.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-4 py-2.5 rounded-2xl border font-bold text-[0.88rem] transition-all ${isSelected ? activeClass : inactiveClass}"
+          >
+            ${loc} <span class="opacity-80 text-[0.8rem]">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLocation(loc) {
+      state.location = loc;
+      renderLocationChips();
+      renderCards();
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      updateCategoryButtons();
+      renderCards();
+    }
+
+    function updateCategoryButtons() {
+      const isDanang = state.city === '다낭';
+      const activeClass = isDanang
+        ? 'bg-[#0B6E99] text-white border-[#0B6E99] shadow-sm'
+        : 'bg-[#C86D1F] text-white border-[#C86D1F] shadow-sm';
+      const inactiveClass = 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200/70';
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const cat = btn.getAttribute('data-cat');
+        const isSelected = state.category === cat;
+        btn.className = `cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all ${isSelected ? activeClass : inactiveClass}`;
+      });
+    }
+
+    function handleSearch(val) {
+      state.search = val.trim().toLowerCase();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (state.search.length > 0) {
+        clearBtn.classList.remove('hidden');
+        clearBtn.classList.add('flex');
+      } else {
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('flex');
+      }
+      renderCards();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    // ==========================================
+    // 6. 맛집 카드 리스트 생성
+    // ==========================================
+    function getCategoryIcon(cat) {
+      if (cat === '카페') return '☕';
+      if (cat === '바') return '🍸';
+      return '🍽️';
+    }
+
+    function renderCards() {
+      const isDanang = state.city === '다낭';
+      const filtered = PLACES.filter(item => {
+        if (item.region !== state.city) return false;
+        if (state.location !== '전체' && item.location !== state.location) return false;
+        if (state.category !== '전체' && item.category !== state.category) return false;
+        if (state.search) {
+          const target = `${item.name} ${item.memo} ${item.location}`.toLowerCase();
+          if (!target.includes(state.search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('result-count').textContent = `${filtered.length}곳`;
+      const container = document.getElementById('cards-container');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-stone-200 space-y-3">
+            <div class="text-[2.2rem]">🧐</div>
+            <p class="font-extrabold text-stone-800 text-[1.1rem]">조건에 맞는 맛집이 없습니다</p>
+            <p class="text-stone-500 text-[0.9rem]">다른 세부위치나 종류를 선택해 보세요.</p>
+            <button
+              type="button"
+              onclick="openCity('${state.city}')"
+              class="mt-2 px-5 py-2.5 rounded-2xl bg-stone-800 text-white font-bold text-[0.9rem]"
+            >
+              필터 초기화하기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const locBadgeClass = isDanang
+        ? 'bg-sky-100 text-sky-900 border-sky-200'
+        : 'bg-amber-100 text-amber-900 border-amber-200';
+
+      const mapBtnClass = isDanang
+        ? 'bg-[#0B6E99] hover:bg-[#085577] text-white shadow-sky-900/15'
+        : 'bg-[#C86D1F] hover:bg-[#A65614] text-white shadow-amber-900/15';
+
+      container.innerHTML = filtered.map((item, idx) => {
+        const hasReservation = item.memo.includes('예약');
+        const catIcon = getCategoryIcon(item.category);
+
+        return `
+          <article
+            style="animation-delay: ${Math.min(idx * 25, 250)}ms"
+            class="card-enter bg-white rounded-3xl p-5 border border-stone-200/90 shadow-sm space-y-3.5"
+          >
+            <!-- 상단 배지 영역 -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl border font-extrabold text-[0.82rem] ${locBadgeClass}">
+                📍 ${item.location}
+              </span>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-stone-100 text-stone-700 border border-stone-200 font-bold text-[0.82rem]">
+                ${catIcon} ${item.category}
+              </span>
+              ${hasReservation ? `
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-rose-100 text-rose-800 border border-rose-200 font-extrabold text-[0.82rem]">
+                  ⭐ 예약/후보
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- 식당 이름 (클릭 시 구글지도 새 탭 오픈) -->
+            <div>
+              <a
+                href="${item.url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block text-[1.3rem] font-extrabold text-stone-900 hover:underline decoration-2 underline-offset-4 leading-snug break-words"
+              >
+                ${item.name}
+              </a>
+            </div>
+
+            <!-- 메모 박스 -->
+            <div class="rounded-2xl bg-[#FAF6F0] px-4 py-3.5 border border-stone-200/70">
+              <p class="text-stone-800 font-medium text-[0.98rem] leading-[1.6] break-keep">
+                ${item.memo}
+              </p>
+            </div>
+
+            <!-- 구글 지도 길찾기 대형 버튼 -->
+            <a
+              href="${item.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-extrabold text-[0.98rem] shadow-md active:scale-[0.98] transition-all ${mapBtnClass}"
+            >
+              <span aria-hidden="true">📍</span>
+              <span>구글 지도로 길찾기</span>
+            </a>
+          </article>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
