@@ -127,7 +127,7 @@
           <div class="mt-3">
             <h2 class="text-[1.55rem] font-extrabold tracking-tight">다낭 맛집 보기</h2>
             <p class="mt-1 text-sky-100 text-[0.92rem]">
-              숙소인근 · 미케비치 · 용다리 근처
+              숙소 · 미케비치 · 용다리
             </p>
           </div>
           <div class="mt-5 inline-flex items-center gap-2 bg-white text-[#084C6B] font-extrabold px-4 py-2.5 rounded-2xl text-[0.95rem] shadow-sm group-hover:bg-sky-50">
@@ -151,7 +151,7 @@
           <div class="mt-3">
             <h2 class="text-[1.55rem] font-extrabold tracking-tight">호이안 맛집 보기</h2>
             <p class="mt-1 text-amber-100 text-[0.92rem]">
-              올드타운 · 투본강변 · 안방비치 · 동쪽
+              올드타운 · 투본강변 · 안방비치
             </p>
           </div>
           <div class="mt-5 inline-flex items-center gap-2 bg-white text-[#9A4B0C] font-extrabold px-4 py-2.5 rounded-2xl text-[0.95rem] shadow-sm group-hover:bg-amber-50">
@@ -170,7 +170,7 @@
         <ul class="text-stone-600 text-[0.9rem] space-y-1.5 leading-relaxed list-disc pl-5">
           <li>위쪽 <strong>[크게 / 아주 크게]</strong>를 누르면 글씨가 더 커집니다.</li>
           <li>두 손가락으로 화면을 벌려 확대하실 수도 있어요.</li>
-          <li><strong>[📍 구글 지도로 길찾기]</strong>를 누르면 바로 지도가 열립니다.</li>
+          <li>식당 이름 옆의 <strong>지도 아이콘</strong>을 누르면 구글 지도가 열립니다.</li>
         </ul>
       </div>
     </section>
@@ -217,55 +217,18 @@
             <span id="result-count" class="px-3.5 py-1 rounded-full bg-white/20 font-bold text-[0.88rem]">35곳</span>
           </div>
           <p id="city-subtitle" class="mt-1 text-[0.9rem] opacity-95">
-            세부위치나 분류를 눌러 원하시는 곳만 골라보세요.
+            세부위치를 눌러 원하시는 곳만 골라보세요.
           </p>
         </div>
       </div>
 
-      <!-- 필터 & 검색 패널 -->
-      <div class="bg-white rounded-3xl p-4 border border-stone-200/90 shadow-sm space-y-4">
-        <!-- 1) 세부위치 가로 스크롤 칩 필터 -->
-        <div>
-          <label class="block text-[0.85rem] font-extrabold text-stone-600 mb-2">
-            📍 세부위치 선택 (좌우로 밀어보세요)
-          </label>
-          <div id="location-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <!-- JS로 동적 생성 -->
-          </div>
-        </div>
-
-        <!-- 2) 분류 필터 버튼 -->
-        <div>
-          <label class="block text-[0.85rem] font-extrabold text-stone-600 mb-2">
-            🍴 종류 선택
-          </label>
-          <div id="category-buttons" class="grid grid-cols-4 gap-2">
-            <button type="button" data-cat="전체" onclick="selectCategory('전체')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">전체</button>
-            <button type="button" data-cat="식당" onclick="selectCategory('식당')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">🍽️ 식당</button>
-            <button type="button" data-cat="카페" onclick="selectCategory('카페')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">☕ 카페</button>
-            <button type="button" data-cat="바" onclick="selectCategory('바')" class="cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all">🍸 바</button>
-          </div>
-        </div>
-
-        <!-- 3) 검색창 -->
-        <div class="relative">
-          <input
-            type="text"
-            id="search-input"
-            oninput="handleSearch(this.value)"
-            placeholder="메뉴나 식당 이름 검색 (예: 쌀국수, 반미, 불쇼)"
-            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-stone-100 border border-stone-200 text-stone-900 placeholder-stone-400 font-medium text-[0.95rem] focus:outline-none focus:bg-white focus:border-stone-500"
-          />
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-[1.1rem]" aria-hidden="true">🔎</span>
-          <button
-            type="button"
-            id="clear-search-btn"
-            onclick="clearSearch()"
-            aria-label="검색어 지우기"
-            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-stone-300 text-stone-700 font-bold text-[0.8rem] items-center justify-center"
-          >
-            ✕
-          </button>
+      <!-- 세부위치 선택 패널 -->
+      <div class="bg-white rounded-3xl p-4 border border-stone-200/90 shadow-sm">
+        <label class="block text-[0.85rem] font-extrabold text-stone-600 mb-2.5">
+          📍 세부위치 선택
+        </label>
+        <div id="location-chips" class="flex flex-wrap items-center gap-2">
+          <!-- JS로 동적 생성 -->
         </div>
       </div>
 
@@ -361,10 +324,22 @@
     // ==========================================
     let state = {
       city: null,         // '다낭' | '호이안' | null
-      location: '전체',   // 세부위치 필터
-      category: '전체',   // 분류 필터
-      search: ''          // 검색어
+      location: '전체'    // 세부위치 필터
     };
+
+    // 같은 말로 시작하는 세부위치를 하나로 합치기
+    const LOCATION_MERGE = {
+      '숙소인근': '숙소', '숙소코앞': '숙소',
+      '미케비치쪽': '미케비치',
+      '용다리 근처': '용다리',
+      '남쪽으로 좀 멀다': '남쪽',
+      '올드타운 강변': '올드타운',
+      '노란벽 근처': '노란벽',
+      '광조회관 인근': '광조회관',
+      '바무사원 인근': '바무사원',
+      '투본강변(동쪽)': '투본강변'
+    };
+    PLACES.forEach(p => { p.location = LOCATION_MERGE[p.location] || p.location; });
 
     // ==========================================
     // 3. 글씨 크기 조절 로직 (보통 / 크게 / 아주 크게)
@@ -411,18 +386,12 @@
     function openCity(cityName) {
       state.city = cityName;
       state.location = '전체';
-      state.category = '전체';
-      state.search = '';
-      document.getElementById('search-input').value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      document.getElementById('clear-search-btn').classList.remove('flex');
 
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('list-view').classList.remove('hidden');
 
       updateCityTheme();
       renderLocationChips();
-      updateCategoryButtons();
       renderCards();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -456,7 +425,7 @@
     // ==========================================
     function renderLocationChips() {
       const cityPlaces = PLACES.filter(p => p.region === state.city);
-      const uniqueLocations = ['전체', ...new Set(cityPlaces.map(p => p.location))];
+      const uniqueLocations = ['전체', ...[...new Set(cityPlaces.map(p => p.location))].sort((x, y) => x.localeCompare(y, 'ko'))];
       const container = document.getElementById('location-chips');
       const isDanang = state.city === '다낭';
 
@@ -475,7 +444,7 @@
           <button
             type="button"
             onclick="selectLocation('${loc.replace(/'/g, "\\'")}')"
-            class="shrink-0 px-4 py-2.5 rounded-2xl border font-bold text-[0.88rem] transition-all ${isSelected ? activeClass : inactiveClass}"
+            class="px-3.5 py-2 rounded-2xl border font-bold text-[0.88rem] transition-all ${isSelected ? activeClass : inactiveClass}"
           >
             ${loc} <span class="opacity-80 text-[0.8rem]">(${count})</span>
           </button>
@@ -487,46 +456,6 @@
       state.location = loc;
       renderLocationChips();
       renderCards();
-    }
-
-    function selectCategory(cat) {
-      state.category = cat;
-      updateCategoryButtons();
-      renderCards();
-    }
-
-    function updateCategoryButtons() {
-      const isDanang = state.city === '다낭';
-      const activeClass = isDanang
-        ? 'bg-[#0B6E99] text-white border-[#0B6E99] shadow-sm'
-        : 'bg-[#C86D1F] text-white border-[#C86D1F] shadow-sm';
-      const inactiveClass = 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200/70';
-
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const cat = btn.getAttribute('data-cat');
-        const isSelected = state.category === cat;
-        btn.className = `cat-btn py-2.5 px-2 rounded-2xl font-bold text-[0.88rem] border transition-all ${isSelected ? activeClass : inactiveClass}`;
-      });
-    }
-
-    function handleSearch(val) {
-      state.search = val.trim().toLowerCase();
-      const clearBtn = document.getElementById('clear-search-btn');
-      if (state.search.length > 0) {
-        clearBtn.classList.remove('hidden');
-        clearBtn.classList.add('flex');
-      } else {
-        clearBtn.classList.add('hidden');
-        clearBtn.classList.remove('flex');
-      }
-      renderCards();
-    }
-
-    function clearSearch() {
-      const input = document.getElementById('search-input');
-      input.value = '';
-      handleSearch('');
-      input.focus();
     }
 
     // ==========================================
@@ -543,11 +472,6 @@
       const filtered = PLACES.filter(item => {
         if (item.region !== state.city) return false;
         if (state.location !== '전체' && item.location !== state.location) return false;
-        if (state.category !== '전체' && item.category !== state.category) return false;
-        if (state.search) {
-          const target = `${item.name} ${item.memo} ${item.location}`.toLowerCase();
-          if (!target.includes(state.search)) return false;
-        }
         return true;
       });
 
@@ -559,7 +483,7 @@
           <div class="bg-white rounded-3xl p-8 text-center border border-stone-200 space-y-3">
             <div class="text-[2.2rem]">🧐</div>
             <p class="font-extrabold text-stone-800 text-[1.1rem]">조건에 맞는 맛집이 없습니다</p>
-            <p class="text-stone-500 text-[0.9rem]">다른 세부위치나 종류를 선택해 보세요.</p>
+            <p class="text-stone-500 text-[0.9rem]">다른 세부위치를 선택해 보세요.</p>
             <button
               type="button"
               onclick="openCity('${state.city}')"
@@ -604,15 +528,17 @@
               ` : ''}
             </div>
 
-            <!-- 식당 이름 (클릭 시 구글지도 새 탭 오픈) -->
-            <div>
+            <!-- 식당 이름 + 지도 아이콘 -->
+            <div class="flex items-start gap-2.5">
+              <h3 class="flex-1 min-w-0 text-[1.3rem] font-extrabold text-stone-900 leading-snug break-words">${item.name}</h3>
               <a
                 href="${item.url}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-block text-[1.3rem] font-extrabold text-stone-900 hover:underline decoration-2 underline-offset-4 leading-snug break-words"
+                aria-label="${item.name} 구글 지도 열기"
+                class="shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm active:scale-90 transition-all ${mapBtnClass}"
               >
-                ${item.name}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.3 7 13 7 13s7-7.7 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
               </a>
             </div>
 
@@ -622,17 +548,6 @@
                 ${item.memo}
               </p>
             </div>
-
-            <!-- 구글 지도 길찾기 대형 버튼 -->
-            <a
-              href="${item.url}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-extrabold text-[0.98rem] shadow-md active:scale-[0.98] transition-all ${mapBtnClass}"
-            >
-              <span aria-hidden="true">📍</span>
-              <span>구글 지도로 길찾기</span>
-            </a>
           </article>
         `;
       }).join('');
